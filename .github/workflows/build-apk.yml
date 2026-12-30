@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
   push:
     paths:
-      - 'spark-source.zip'
+      - 'Project-Spark-Android-App-0.9.0.zip'
       - '.github/workflows/build-apk.yml'
 
 permissions:
@@ -26,9 +26,11 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
 
       - name: Extract Spark project
-        run: unzip -q spark-source.zip -d .
+        run: unzip -q Project-Spark-Android-App-0.9.0.zip -d .
 
       - name: Build debug APK
         working-directory: project-spark
