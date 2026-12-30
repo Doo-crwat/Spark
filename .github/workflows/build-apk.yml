@@ -30,10 +30,24 @@ jobs:
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: '8.9'
+          gradle-version: '8.11.1'
 
       - name: Extract Spark project
         run: unzip -q Project-Spark-Android-App-0.9.0.zip -d .
+
+      - name: Apply Android build compatibility fixes
+        working-directory: project-spark
+        run: |
+          sed -i 's/8.7.3/8.9.1/g' build.gradle.kts
+          find . -name 'build.gradle.kts' -exec sed -i 's/compileSdk = 35/compileSdk = 36/g' {} +
+          python3 - <<'PY'
+          from pathlib import Path
+          p = Path("app/build.gradle.kts")
+          s = p.read_text()
+          s = s.replace("targetCompatibility = JavaVersion.VERSION_17\\n    }", "targetCompatibility = JavaVersion.VERSION_17\\n        isCoreLibraryDesugaringEnabled = true\\n    }")
+          s = s.replace("dependencies {", 'dependencies {\\n    coreLibraryDesugaring("com.android.tools:desugar_jdk_libs:2.1.4")', 1)
+          p.write_text(s)
+          PY
 
       - name: Build debug APK
         working-directory: project-spark
